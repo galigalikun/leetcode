@@ -14,9 +14,11 @@ impl Solution {
         let mut map = HashMap::new();
         let mut max = 0;
         for i in arr {
-            let count = *map.entry(i - difference).or_insert(0) + 1;
+            let previous = i64::from(i) - i64::from(difference);
+            let count = map.get(&previous).copied().unwrap_or(0) + 1;
+            map.insert(i64::from(i), count);
             max = std::cmp::max(max, count);
         }
-        return max;
+        max
     }
 }
