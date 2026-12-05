@@ -60,6 +60,7 @@ impl Solution {
                 y += direction[1];
             }
         }
+        result.sort();
         return result;
     }
 }
