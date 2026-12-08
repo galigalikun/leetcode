@@ -34,14 +34,13 @@ impl Solution {
         let mut folder = folder;
         folder.sort();
         let mut result = vec![];
-        let mut prev = String::new();
+        
         for f in folder {
-            if !f.starts_with(&prev) {
-                result.push(f.clone());
-                prev = f.clone();
-                prev.push('/');
+            if result.is_empty() || !f.starts_with(&format!("{}/", result.last().unwrap())) {
+                result.push(f);
             }
         }
-        return result;
+        
+        result
     }
 }
