@@ -1,4 +1,5 @@
 use std::cell::RefCell;
+use std::collections::HashSet;
 use std::rc::Rc;
 // Definition for a binary tree node.
 #[derive(Debug, PartialEq, Eq)]
@@ -19,7 +20,7 @@ impl TreeNode {
     }
 }
 struct FindElements {
-    data: Option<Rc<RefCell<TreeNode>>>,
+    values: HashSet<i32>,
 }
 
 /**
@@ -28,56 +29,31 @@ struct FindElements {
  */
 impl FindElements {
     fn new(root: Option<Rc<RefCell<TreeNode>>>) -> Self {
-        if let Some(mut node) = root {
-            let mut queue: Vec<Rc<RefCell<TreeNode>>> = vec![node];
-            while !queue.is_empty() {
-                let mut next_queue: Vec<Rc<RefCell<TreeNode>>> = vec![];
-                for node in queue {
-                    let mut node = node.borrow_mut();
-                    if let Some(left) = &mut node.left {
-                        left.borrow_mut().val = 1; // node.val * 2 + 1;
-                        next_queue.push(left.clone());
-                    }
-                    if let Some(right) = &mut node.right {
-                        right.borrow_mut().val = 2; // node.val * 2 + 2;
-                        next_queue.push(right.clone());
-                    }
-                }
-                queue = next_queue;
-            }
-            println!("{:?}", queue);
-            // return FindElements {
-            //     data: Some(node),
-            // };
+        let mut values = HashSet::new();
+        let mut pending = Vec::new();
+
+        if let Some(root) = root {
+            pending.push((root, 0));
         }
-        return FindElements{
-            data: None,
-        };
+
+        while let Some((node, value)) = pending.pop() {
+            let mut node = node.borrow_mut();
+            node.val = value;
+            values.insert(value);
+
+            if let Some(left) = &node.left {
+                pending.push((left.clone(), 2 * value + 1));
+            }
+            if let Some(right) = &node.right {
+                pending.push((right.clone(), 2 * value + 2));
+            }
+        }
+
+        FindElements { values }
     }
 
     fn find(&self, target: i32) -> bool {
-        let mut queue: Vec<Rc<RefCell<TreeNode>>> = vec![];
-        if let Some(node) = &self.data {
-            queue.push(node.clone());
-        }
-        while !queue.is_empty() {
-            let mut next_queue: Vec<Rc<RefCell<TreeNode>>> = vec![];
-            for node in queue {
-                let node = node.borrow();
-                if node.val == target {
-                    return true;
-                }
-                if let Some(left) = &node.left {
-                    next_queue.push(left.clone());
-                }
-                if let Some(right) = &node.right {
-                    next_queue.push(right.clone());
-                }
-            }
-            queue = next_queue;
-        }
-        
-        return true;
+        self.values.contains(&target)
     }
 }
 
@@ -95,6 +71,8 @@ fn main() {
         }))));
         assert_eq!(obj.find(1), false);
         assert_eq!(obj.find(2), true);
+        assert_eq!(obj.find(0), true);
+        assert_eq!(obj.find(-1), false);
     }
     {
         let obj = FindElements::new(Some(Rc::new(RefCell::new(TreeNode {
@@ -109,6 +87,7 @@ fn main() {
         assert_eq!(obj.find(1), true);
         assert_eq!(obj.find(3), true);
         assert_eq!(obj.find(5), false);
+        assert_eq!(obj.find(4), true);
     }
     {
         let obj = FindElements::new(Some(Rc::new(RefCell::new(TreeNode {
