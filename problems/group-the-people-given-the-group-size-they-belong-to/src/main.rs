@@ -22,6 +22,7 @@ impl Solution {
                 map.remove(size);
             }
         }
+        result.sort_by_key(|group| group.len());
         return result;
     }
 }
