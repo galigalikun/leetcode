@@ -1,31 +1,54 @@
 struct CombinationIterator {
-    characters: String,
-    combination_length: i32,
+    chars: Vec<char>,
+    indices: Vec<usize>,
+    finished: bool,
 }
 
-
-/** 
+/**
  * `&self` means the method takes an immutable reference.
  * If you need a mutable reference, change it to `&mut self` instead.
  */
 impl CombinationIterator {
-
     fn new(characters: String, combination_length: i32) -> Self {
-        CombinationIterator { 
-            characters: characters,
-            combination_length: combination_length,
-         }
+        let k = combination_length as usize;
+        CombinationIterator {
+            chars: characters.chars().collect(),
+            indices: (0..k).collect(),
+            finished: false,
+        }
     }
-    
-    fn next(&self) -> String {
-        return self.characters
-            .chars()
-            .take(self.combination_length as usize)
+
+    fn next(&mut self) -> String {
+        let current = self
+            .indices
+            .iter()
+            .map(|&idx| self.chars[idx])
             .collect::<String>();
+
+        self.advance();
+        current
     }
-    
+
     fn has_next(&self) -> bool {
-        return self.characters.len() >= self.combination_length as usize;
+        !self.finished
+    }
+
+    fn advance(&mut self) {
+        let n = self.chars.len();
+        let k = self.indices.len();
+
+        for i in (0..k).rev() {
+            let max_index_at_i = n - k + i;
+            if self.indices[i] < max_index_at_i {
+                self.indices[i] += 1;
+                for j in i + 1..k {
+                    self.indices[j] = self.indices[j - 1] + 1;
+                }
+                return;
+            }
+        }
+
+        self.finished = true;
     }
 }
 
@@ -36,11 +59,11 @@ impl CombinationIterator {
  * let ret_2: bool = obj.has_next();
  */
 fn main() {
-    let obj = CombinationIterator::new("abc".to_string(), 2);
+    let mut obj = CombinationIterator::new("abc".to_string(), 2);
     assert_eq!(obj.next(), "ab");
-    assert_eq!(obj.has_next(), true);
+    assert!(obj.has_next());
     assert_eq!(obj.next(), "ac");
-    assert_eq!(obj.has_next(), true);
+    assert!(obj.has_next());
     assert_eq!(obj.next(), "bc");
-    assert_eq!(obj.has_next(), false);
+    assert!(!obj.has_next());
 }
