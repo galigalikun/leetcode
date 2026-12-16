@@ -9,29 +9,33 @@ fn main() {
 struct Solution;
 impl Solution {
     pub fn min_falling_path_sum(grid: Vec<Vec<i32>>) -> i32 {
-        let mut dp = vec![vec![0; grid[0].len()]; grid.len()];
-        for i in 0..grid[0].len() {
-            dp[0][i] = grid[0][i];
-        }
-        for i in 1..grid.len() {
-            for j in 0..grid[0].len() {
-                dp[i][j] = grid[i][j]
-                    + std::cmp::min(
-                        dp[i - 1][j],
-                        std::cmp::min(
-                            dp[i - 1][std::cmp::max(j as i32 - 1, 0) as usize],
-                            dp[i - 1]
-                                [std::cmp::min(j as i32 + 1, grid[0].len() as i32 - 1) as usize],
-                        ),
-                    );
+        let mut dp = grid[0].clone();
+
+        for row in 1..grid.len() {
+            let mut first = (i32::MAX, 0);
+            let mut second = (i32::MAX, 0);
+
+            for (column, &value) in dp.iter().enumerate() {
+                if value < first.0 {
+                    second = first;
+                    first = (value, column);
+                } else if value < second.0 {
+                    second = (value, column);
+                }
             }
-        }
-        let mut min = dp[grid.len() - 1][0];
-        for i in 1..grid[0].len() {
-            if dp[grid.len() - 1][i] < min {
-                min = dp[grid.len() - 1][i];
+
+            let mut next = vec![0; grid[row].len()];
+            for (column, &value) in grid[row].iter().enumerate() {
+                let previous = if column == first.1 {
+                    second.0
+                } else {
+                    first.0
+                };
+                next[column] = value + previous;
             }
+            dp = next;
         }
-        return min;
+
+        dp.into_iter().min().unwrap()
     }
 }
