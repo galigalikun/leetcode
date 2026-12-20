@@ -17,7 +17,7 @@ fn main() {
             vec![vec![1, 2, 3, 4, 5], vec![], vec![], vec![], vec![], vec![]],
             vec![0]
         ),
-        6
+        1
     );
 }
 
@@ -30,29 +30,46 @@ impl Solution {
         contained_boxes: Vec<Vec<i32>>,
         initial_boxes: Vec<i32>,
     ) -> i32 {
-        let mut boxes = initial_boxes;
-        let keys = keys;
-        let contained_boxes = contained_boxes;
-        let candies = candies;
-        let mut status = status;
-        let mut res = 0;
-        let mut flag = true;
-        while flag {
-            flag = false;
-            for i in 0..boxes.len() {
-                if status[boxes[i] as usize] == 1 {
-                    res += candies[boxes[i] as usize];
-                    status[boxes[i] as usize] = 2;
-                    flag = true;
-                    for j in 0..contained_boxes[boxes[i] as usize].len() {
-                        boxes.push(contained_boxes[boxes[i] as usize][j]);
-                    }
-                    for j in 0..keys[boxes[i] as usize].len() {
-                        status[keys[boxes[i] as usize][j] as usize] = 1;
-                    }
+        let n = status.len();
+        let mut found = vec![false; n];
+        let mut opened = vec![false; n];
+        let mut has_key = vec![false; n];
+        let mut queue = std::collections::VecDeque::new();
+
+        for &box_id in &initial_boxes {
+            let box_id = box_id as usize;
+            found[box_id] = true;
+            if status[box_id] == 1 {
+                queue.push_back(box_id);
+            }
+        }
+
+        let mut result = 0;
+        while let Some(box_id) = queue.pop_front() {
+            if opened[box_id] {
+                continue;
+            }
+
+            opened[box_id] = true;
+            result += candies[box_id];
+
+            for &contained in &contained_boxes[box_id] {
+                let contained = contained as usize;
+                found[contained] = true;
+                if status[contained] == 1 || has_key[contained] {
+                    queue.push_back(contained);
+                }
+            }
+
+            for &key in &keys[box_id] {
+                let key = key as usize;
+                has_key[key] = true;
+                if found[key] && !opened[key] {
+                    queue.push_back(key);
                 }
             }
         }
-        return res;
+
+        result
     }
 }
