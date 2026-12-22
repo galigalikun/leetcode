@@ -117,12 +117,16 @@ impl Solution {
             sum = 0;
             for _ in 0..queue.len() {
                 let node = queue.pop_front().unwrap();
-                sum += node.borrow().val;
-                if let Some(left) = node.clone().borrow_mut().left.take() {
+                let borrowed = node.borrow();
+                sum += borrowed.val;
+                if let Some(left) = borrowed.left.clone() {
                     queue.push_back(left);
+                }
+                if let Some(right) = borrowed.right.clone() {
+                    queue.push_back(right);
                 }
             }
         }
-        return sum;
+        sum
     }
 }
